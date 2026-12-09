@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://odjdcvcpvjfysdbingxy.supabase.co; base-uri 'none'; form-action 'none'">
+<title>DEMO. | E-posta doğrulama</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#151618;color:#f4f2ef}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}main{width:min(100%,440px);text-align:center;padding:42px 26px;border:1px solid #343539;border-radius:24px;background:#1b1c1f}.brand{font-size:36px;font-weight:800;letter-spacing:7px;margin:10px 0 4px}.tag{font-size:13px;color:#a6a6ac}.wave{display:flex;align-items:center;justify-content:center;gap:5px;height:64px}.wave i{width:5px;border-radius:4px;background:#e9a36d}.state{display:grid;place-items:center;width:76px;height:76px;margin:34px auto 18px;border-radius:50%;background:#34302b;color:#e9a36d;font-size:38px}.state.ok{background:#203b30;color:#63d6a0}.state.error{background:#452d2b;color:#ffb1a6}h1{font-size:25px;line-height:1.25;margin:0 0 12px}p{color:#b8b8bd;line-height:1.6;font-size:15px}.note{margin-top:25px;padding:14px;border-radius:12px;background:#292a2d;font-size:14px;color:#e9a36d}footer{font-size:12px;color:#929298;margin-top:32px}
+</style>
+</head>
+<body><main>
+<div class="wave" aria-hidden="true"><i style="height:12px"></i><i style="height:23px"></i><i style="height:40px"></i><i style="height:60px"></i><i style="height:34px"></i><i style="height:48px"></i><i style="height:26px"></i><i style="height:15px"></i></div>
+<div class="brand">DEMO.</div><div class="tag">Your music. Your space.</div>
+<section aria-live="polite"><div class="state" id="state" aria-hidden="true">…</div><h1 id="heading">Doğrulama kontrol ediliyor</h1><p id="message">Hesap durumun kontrol ediliyor.</p><div class="note" id="note">İşlem tamamlandığında DEMO. uygulamasından giriş yapabilirsin.</div></section>
+<footer>DEMO. Cloud</footer>
+<noscript>Doğrulama sonucunu göstermek için JavaScript gereklidir. Uygulamadan giriş yapmayı deneyebilirsin.</noscript>
+</main><script>
+(async()=>{
+const url=new URL(location.href), hash=new URLSearchParams(url.hash.slice(1)), query=url.searchParams;
+const get=k=>hash.get(k)||query.get(k);
+const token=hash.get('access_token'), error=get('error_code')||get('error'), type=get('type'), code=query.get('code');
+// Remove authentication data from the address bar; never persist or log tokens.
+history.replaceState(null,'',url.pathname);
+function show(kind,symbol,title,description,note){document.getElementById('state').className='state '+kind;document.getElementById('state').textContent=symbol;document.getElementById('heading').textContent=title;document.getElementById('message').textContent=description;document.getElementById('note').textContent=note;}
+const login='DEMO. uygulamasına dön ve e-posta adresinle giriş yap.';
+if(error){show('error','!','Bağlantı doğrulanamadı','Bağlantı geçersiz, süresi dolmuş veya daha önce kullanılmış olabilir. Hesabın daha önce doğrulandıysa giriş yapabilirsin.',login);return;}
+if(!token||!['signup','email'].includes(type)){
+show('','i',code?'Doğrulama sonucu burada gösterilemiyor':'DEMO. hesap doğrulama','Bu sayfayı kayıt sırasında gelen doğrulama bağlantısından aç. Bu ekran şifre sıfırlama veya diğer giriş işlemlerini tamamlamaz.',login);return;}
+try{
+const response=await fetch('https://odjdcvcpvjfysdbingxy.supabase.co/auth/v1/user',{headers:{apikey:'sb_publishable_cn5wC5rB60vquMJ2rvTLZw_yywRP2au',Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error'});
+if(!response.ok)throw new Error('verification');
+const user=await response.json();
+if(!user.email_confirmed_at)throw new Error('unconfirmed');
+show('ok','✓','E-posta adresin doğrulandı!','Artık DEMO. hesabınla giriş yapabilir ve müziklerini grupla paylaşabilirsin.',login);
+}catch{show('error','!','Doğrulama durumu kontrol edilemedi','Hesabın doğrulanmış olabilir. Bağlantını kontrol et ve uygulamadan giriş yapmayı dene.',login);}
+})();
+</script></body></html>
